@@ -26,7 +26,7 @@ class SpaceDeletionImpact {
 ///
 /// The one implementation behind the client ops (`messaging.*`,
 /// `conversation.*`) and the agent tools: every method takes the person it
-/// acts for ([userId]) and runs that person's own checks (workspace, the
+/// acts for (`userId`) and runs that person's own checks (workspace, the
 /// space gate, the space's own permissions, `run` on an agent). An agent
 /// tool passes the person its run acts for, so an agent never does what that
 /// person could not.

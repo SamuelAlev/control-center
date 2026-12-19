@@ -13439,26 +13439,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ),
     ),
     ...buildMeetingLiveWatches(meetingRecording, watchMeeting),
-    if (dictationService != null)
-      WatchQuery(
-        name: 'dictation.watchPartials',
-        // Each partial is its own event. As snapshots, the last window and
-        // the terminal partial that follows it within a millisecond were
-        // merged into one: a dictation stopped right after its last word
-        // came back empty.
-        isEventStream: true,
-        handler: (ctx) {
-          final id = ctx.args['dictation_id'] as String?;
-          if (id == null) {
-            throw const NotFoundException('Missing dictation_id');
-          }
-          // The session id is server-minted and workspace-prefixed; a client
-          // watching a foreign id gets an empty stream (unknown session).
-          return dictationService
-              .watch(id)
-              .map(dictationPartialToWire);
-        },
-      ),
+    ...buildDictationWatches(dictationService),
     WatchQuery(
       name: 'meeting.watchSpeakers',
       handler: (ctx) => watchMeeting(

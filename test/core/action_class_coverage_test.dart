@@ -900,7 +900,7 @@ Map<String, Set<String>> _scanTools({
   var grew = true;
   while (grew) {
     grew = false;
-    for (final parent in [base, ...intermediates.keys.toList()]) {
+    for (final parent in [base, ...intermediates.keys]) {
       for (final d in [dir, ...intermediateDirs]) {
         final found = _findIntermediates(
           dir: d,

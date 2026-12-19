@@ -21,7 +21,6 @@ import 'package:control_center/features/documents/presentation/editor/canvas/can
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_surface.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_tool.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_view.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';

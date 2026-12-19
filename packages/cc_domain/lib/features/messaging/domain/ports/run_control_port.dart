@@ -4,7 +4,7 @@ import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 ///
 /// The one implementation behind `dispatch.stopRun`, `.pauseRun` and
 /// `.resumeRun` and the agent tools: a run's controls act in its space, so
-/// every method passes the space's read gate for [userId]. A run of another
+/// every method passes the space's read gate for `userId`. A run of another
 /// workspace answers as a missing one (`WorkspaceMismatchException`).
 abstract interface class RunControlPort {
   /// The runs in progress in [spaceId], newest first.

@@ -361,6 +361,9 @@
 # own checks, and cc_server_runtime.dart passes the renderer in.
 # Raised 2026-12-19 by 3 (document files): cc_server_runtime.dart starts the
 # reaper that deletes a file no document shows any more.
+# Lowered 2026-12-19 by 14: c176e5945 grew remote_rpc_catalog.dart by 5 past
+# its baseline and failed CI; dictation.watchPartials moved to
+# catalog/meeting_ops.dart, beside its wire form.
 packages/cc_domain/lib/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart  2046
 packages/cc_domain/lib/src/dtos/dtos.dart  3187
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
@@ -385,6 +388,6 @@ packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1705
 packages/cc_server_core/lib/src/local_rpc_server.dart  2518
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14583
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14569
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2293
 packages/cc_ui/lib/src/components/cc_menu.dart  1718

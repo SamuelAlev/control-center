@@ -6,28 +6,32 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.d
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_authoring_port.dart';
 import 'package:cc_mcp/src/tools/control_plane_tool.dart';
 
-/// The characters of a step's output [GetPipelineRunTool] shows, from its
+/// The characters of a step's output `get_pipeline_run` shows, from its
 /// end.
 const int kPipelineStepOutputTail = 1500;
 
-/// The steps [GetPipelineRunTool] shows, the latest.
+/// The steps `get_pipeline_run` shows, the latest.
 const int kPipelineRunStepsShown = 60;
 
+/// The schema of a `pipeline_id` argument.
 const Map<String, dynamic> pipelineIdProperty = {
   'type': 'string',
   'description': 'The pipeline, by id (see list_pipelines).',
 };
 
+/// The schema of a `trigger_id` argument.
 const Map<String, dynamic> pipelineTriggerIdProperty = {
   'type': 'string',
   'description': 'The trigger, by id (see get_pipeline).',
 };
 
+/// The schema of a pipeline run id argument.
 const Map<String, dynamic> pipelineRunIdProperty = {
   'type': 'string',
   'description': 'The pipeline run, by id (see list_pipeline_runs).',
 };
 
+/// The schema of a whole pipeline, as an agent writes one.
 const Map<String, dynamic> pipelineProperty = {
   'type': 'object',
   'description':
@@ -38,8 +42,10 @@ const Map<String, dynamic> pipelineProperty = {
       'enable_pipeline and disable_pipeline.',
 };
 
+/// [at] in UTC as ISO 8601, empty when there is none.
 String pipelineIso(DateTime? at) => at?.toUtc().toIso8601String() ?? '';
 
+/// One trigger as a tool result shows it.
 Map<String, dynamic> pipelineTriggerJson(PipelineTriggerView trigger) => {
   'id': trigger.id,
   'pipeline_id': trigger.pipelineId,
@@ -55,6 +61,7 @@ Map<String, dynamic> pipelineTriggerJson(PipelineTriggerView trigger) => {
   if (trigger.eventFilters.isNotEmpty) 'event_filters': trigger.eventFilters,
 };
 
+/// One pipeline of a list: what it is and what starts it, without its steps.
 Map<String, dynamic> pipelineSummary(PipelineEntry entry) => {
   'id': entry.pipeline.pipelineId,
   'name': entry.pipeline.name,
@@ -65,6 +72,7 @@ Map<String, dynamic> pipelineSummary(PipelineEntry entry) => {
   'triggers': [for (final t in entry.triggers) pipelineTriggerJson(t)],
 };
 
+/// A whole pipeline as a tool result shows it, and as an agent sends it back.
 Map<String, dynamic> pipelineJson(PipelineDefinition pipeline) => {
   ...pipeline.toJson()
     ..remove('export_schema')
@@ -72,12 +80,14 @@ Map<String, dynamic> pipelineJson(PipelineDefinition pipeline) => {
   'is_built_in': pipeline.isBuiltIn,
 };
 
+/// One added, removed or changed step.
 Map<String, dynamic> pipelineChangeJson(PipelineStepChange change) => {
   'step_id': change.stepId,
   'kind': change.kind,
   'body_key': change.bodyKey,
 };
 
+/// What a write changes in a pipeline.
 Map<String, dynamic> pipelineDiffJson(PipelineDiff diff) => {
   'pipeline_id': diff.pipelineId,
   'name': diff.name,
@@ -109,6 +119,7 @@ List<String> pipelineDiffLines(PipelineDiff diff) {
   ];
 }
 
+/// One pipeline run, without its steps.
 Map<String, dynamic> pipelineRunJson(PipelineRun run) => {
   'id': run.id,
   'pipeline_id': run.pipelineId,
@@ -123,6 +134,7 @@ Map<String, dynamic> pipelineRunJson(PipelineRun run) => {
   'parent_pipeline_run_id': ?run.parentPipelineRunId,
 };
 
+/// One step of a run, with the end of its output.
 Map<String, dynamic> pipelineStepJson(PipelineStepRun step) {
   final output = step.outputJson ?? '';
   final truncated = output.length > kPipelineStepOutputTail;

@@ -603,6 +603,29 @@ Map<String, dynamic> dictationPartialToWire(DictationPartial partial) => {
   'is_final': partial.isFinal,
 };
 
+/// `dictation.watchPartials`: the text of one dictation as it is heard. A
+/// host without dictation has no such watch.
+List<WatchQuery> buildDictationWatches(DictationService? dictationService) => [
+  if (dictationService != null)
+    WatchQuery(
+      name: 'dictation.watchPartials',
+      // Each partial is its own event. As snapshots, the last window and the
+      // terminal partial that follows it within a millisecond were merged
+      // into one: a dictation stopped right after its last word came back
+      // empty.
+      isEventStream: true,
+      handler: (ctx) {
+        final id = ctx.args['dictation_id'] as String?;
+        if (id == null) {
+          throw const NotFoundException('Missing dictation_id');
+        }
+        // The session id is server-minted and workspace-prefixed; a client
+        // watching a foreign id gets an empty stream (unknown session).
+        return dictationService.watch(id).map(dictationPartialToWire);
+      },
+    ),
+];
+
 /// `meeting.watchLiveText`: what each side of an open recording is saying
 /// right now, before it settles into a segment. Nothing here is stored; the
 /// stream ends with the recording, and a meeting that is not being recorded

@@ -21,9 +21,9 @@ import 'package:cc_domain/features/messaging/domain/repositories/messaging_repos
 import 'package:cc_domain/features/messaging/domain/services/space_factory.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
-import 'package:cc_server_core/src/pipelines/control_plane_caller.dart';
 import 'package:cc_server_core/src/catalog/rebac_ops.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
+import 'package:cc_server_core/src/pipelines/control_plane_caller.dart';
 
 /// What happens after a space's repository selection was stored: release the
 /// worktrees of dropped repositories, provision the added ones. [before] is

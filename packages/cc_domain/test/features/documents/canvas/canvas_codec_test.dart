@@ -422,7 +422,8 @@ void main() {
           ],
         ),
       );
-      final node = (jsonDecode(written) as Map)['nodes'][0] as Map;
+      final nodes = (jsonDecode(written) as Map)['nodes'] as List;
+      final node = nodes[0] as Map;
       expect(node['type'], 'file');
       expect(node['name'], 'demo.mp4');
       expect(node['mime'], 'video/mp4');

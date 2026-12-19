@@ -41,9 +41,8 @@ CanvasStrokeNode _loop(String id, {double gap = 0, bool filled = false}) {
   );
   return filled
       ? node.withBase(
-              style: node.style.copyWith(background: CanvasColor.preset(2)),
-            )
-            as CanvasStrokeNode
+          style: node.style.copyWith(background: CanvasColor.preset(2)),
+        )
       : node;
 }
 
